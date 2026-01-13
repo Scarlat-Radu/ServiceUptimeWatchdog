@@ -8,6 +8,7 @@ A cross-platform terminal application for monitoring service uptime with a beaut
 ## Features
 
 - **📊 Real-time Dashboard**: Compact terminal UI showing service status, response times, and uptime percentages
+- **🔍 Multi-Protocol Support**: Monitor HTTP(S), TCP, ICMP (Ping), DNS, and SSL Certificate expiry
 - **📁 YAML Configuration**: Organize services in groups using multiple YAML files
 - **⏰ Flexible Intervals**: Set global or per-service check intervals
 - **📧 Email Alerts**: Get notified when services go down or recover
@@ -97,25 +98,32 @@ default_timeout: 10s
 
 services:
   - name: Main Website
+    type: http          # Optional, default is http
     url: https://example.com
     expected_status: 200
     method: GET
+
+  - name: Database Server
+    type: tcp
+    host: db.example.com
+    port: 5432
+    timeout: 5s
+
+  - name: Gateway Ping
+    type: icmp
+    host: 192.168.1.1
+    interval: 10s
+
+  - name: DNS Resolution
+    type: dns
+    host: example.com
+    query_type: A       # A, AAAA, CNAME
     
-  - name: API Health
-    url: https://api.example.com/health
-    expected_status: 200
-    method: GET
-    interval: 15s        # Override default interval
-    timeout: 5s          # Override default timeout
-    headers:
-      - key: Authorization
-        value: Bearer token123
-        
-  - name: Admin Panel
-    url: https://admin.example.com
-    expected_status: 200
-    method: HEAD
-    interval: 60s
+  - name: SSL Certificate
+    type: ssl
+    url: https://secure.example.com
+    port: 443
+    interval: 24h       # Check daily
 ```
 
 ### Service Configuration Options
@@ -123,7 +131,11 @@ services:
 | Field | Type | Required | Default | Description |
 |-------|------|----------|---------|-------------|
 | `name` | string | Yes | - | Display name for the service |
-| `url` | string | Yes | - | URL to monitor |
+| `type` | string | No | http | Service type: `http`, `tcp`, `icmp`, `dns`, `ssl` |
+| `url` | string | Cond | - | URL (for HTTP/SSL) or Host helper |
+| `host` | string | Cond | - | Hostname/IP for TCP/ICMP/DNS |
+| `port` | int | Cond | - | Port for TCP/SSL |
+| `query_type` | string | No | A | DNS query type (A, AAAA, CNAME) |
 | `expected_status` | int | No | 200 | Expected HTTP status code |
 | `method` | string | No | GET | HTTP method (GET, POST, HEAD, etc.) |
 | `interval` | duration | No | group default | Check interval (e.g., "30s", "1m") |
