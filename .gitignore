@@ -1,0 +1,21 @@
+# Build artifacts
+watchdog
+watchdog.exe
+/build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Config with sensitive data (keep templates)
+config.yaml
+!config.yaml.example
+
+# Logs
+*.log
